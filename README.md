@@ -1,36 +1,48 @@
-# SKADIS Board Generator for SolidCraft
+# SKÅDIS Board Generator for SolidCraft
 
-## Install and use
+Generate a standalone pegboard or build an expandable wall from printable tiles, rear seam connectors, and optional built-in standoffs.
 
-1. In SolidCraft Desktop, go to **Preferences → Plugins → Install plugin…** and select `skadis-board.zip`.
-2. Open a new design. In the **Plugins** menu, open **SKADIS Board Generator** and choose **Create Board**, **Modular Tile**, **Board Connector**, or **Fit Coupon**.
-3. Set the dimensions in millimetres and apply. The plugin adds a sketch and an extrude to the active design. Use a new design for each board so the generated bodies do not overlap at the origin.
-4. Save the SolidCraft design, or use SolidCraft's export controls to make an STL or 3MF for slicing.
+## Install
+
+1. Download `skadis-board-0.4.0.zip` from the [v0.4.0 release](https://github.com/winctrlaltdel/solidcraft-skadis-plugin/releases/tag/v0.4.0).
+2. In SolidCraft Desktop, go to **Preferences → Plugins → Install plugin…** and select the ZIP.
+3. Open a new design and choose a command under **Plugins → SKADIS Board Generator**. Use a separate design for each part you want to export as STL or 3MF.
+
+## Choose a command
+
+| Command | What it makes |
+| --- | --- |
+| **Create Board** | A standalone board, 60–300 mm per side, with square or rounded corners and two optional 4.5 mm screw holes. |
+| **Modular Tile** | A tile sized in millimeters, with seam connector holes on all four edges, optional wall-mount holes and standoffs, and optional partial edge slots. |
+| **Board Connector** | A 14 × 8 mm rear seam link with two 3.3 mm holes on 8 mm centers. Thickness is 4 mm by default and adjustable from 3 to 8 mm. |
+| **Fit Coupon** | A 55 × 30 mm test piece with one slot. Use your intended board thickness and slot clearance to test a hook before printing a full tile. |
+
+With zero slot clearance, each slot measures 5 × 15 mm. Rows are 20 mm apart, slots repeat every 40 mm within a row, and alternate rows shift sideways by 20 mm. The board and coupon commands accept a thickness of 3–10 mm and extra slot width and length of −0.3 to +0.8 mm.
+
+## Modular tile settings
 
 | Setting | Default | Range or behavior |
 | --- | --- | --- |
-| Board width and height | 160 × 160 mm | Each side can be 60–300 mm |
-| Thickness | 5 mm | 3–10 mm |
-| Corner radius | 6 mm | 0–15 mm. Use 0 for square corners |
-| Extra slot width and length | 0 mm | −0.3 to +0.8 mm, added to both dimensions |
-| Screw holes | Off | Two 4.5 mm through-holes, each 7 mm from a side edge |
+| Width and height | 160 × 160 mm | 80–300 mm per side |
+| Tile thickness | 5 mm | 3–10 mm |
+| Extra slot width and length | 0 mm | −0.3 to +0.8 mm, added to both slot dimensions |
+| Partial edge slots | Off | Continues the slot pattern into the extra space on a custom-size tile and opens slots that cross its top or right edge |
+| Wall-mount screw holes | 0 | 0–8, independent of seam connector holes |
+| Wall-mount hole diameter | 4.5 mm | 3–6 mm |
+| Rear standoff depth | 0 mm | Up to 30 mm. Requires at least one wall-mount hole and adds an 11 mm outside-diameter hollow standoff around each mount hole |
 
-Slots are vertical, 5 × 15 mm at zero clearance, with 40 mm between slots in a row. Rows are 20 mm apart, and alternate rows shift by 20 mm. The slot count changes with the board size. The 55 × 30 mm fit coupon has one slot and uses the same thickness and clearance settings. Try it with your hook and provide space behind the board for the hook to engage.
+### Plan and assemble the layout
 
-The editable model contains sketch geometry and an extrusion. To change the layout dimensions or hole count, run the generator again with the new settings.
+1. Size internal tiles in 40 mm increments, such as 120 × 160 mm or 160 × 200 mm. Place them edge to edge on the 40 mm grid with the slots oriented the same way. This keeps the slot pattern and connector holes aligned across seams.
+2. Use custom dimensions at the outside of the layout. Extra space beyond a full 40 mm section is solid by default. Enable **Partial edge slots** if you want the pattern to continue into that space and open at the board edge.
+3. Put the printed links on the back of each seam. Rotate the links as needed, align each with a facing pair of holes, and use M3 screws with washers and nuts. Use at least two spaced links where the shared edge allows.
+4. Use the same standoff depth on tiles that share a wall plane. Allow space behind the board for the connectors, fasteners, and hook tabs. Physical fit and load capacity have yet to be tested.
 
-## Build an expandable board
-
-1. Generate a **Modular Tile**. Enter the exact width and height in millimetres, from 80 to 300 mm. Use multiples of 40 mm for internal tiles to align slots and seam connector holes. Use custom sizes to finish an outside edge. By default, any remainder is a solid band at the right or top. Enable **Partial edge slots** to continue the 40 mm pattern into that band and open any slots that cross the board outline.
-2. Place tiles edge to edge, with the hooks' slots pointing in the same direction. Keep tile positions on the 40 mm grid, with no added seam gap. Use the same thickness and slot clearance across the assembly.
-3. Generate and print the **Board Connector**. Rotate the connector as needed so it crosses the seam on the back. Its two holes line up with a facing pair of tile holes. Use an M3 screw, washer and nut through each hole. Each additional connector location is 40 mm along the edge. With sufficient edge overlap, use at least two spaced connectors across the seam to keep the tiles aligned.
-4. Set **Wall-mount screw holes** to add 0–8 holes independently of the seam connector holes. The holes default to 4.5 mm and can be set from 3 to 6 mm. Enter a **Rear standoff depth** up to 30 mm to print a hollow 11 mm diameter standoff around each wall-mount hole as part of the tile. All mounted tiles should use the same standoff depth. Allow clearance for the links, fasteners, and hook tabs. Fit and load capacity have yet to be checked with physical prints.
-
-The connector is 14 × 8 mm in plan with two 3.3 mm through-holes on 8 mm centres. It is 4 mm thick by default and takes 3–8 mm. The modular tile has matching 3.3 mm holes 4 mm from each edge. You can export the tile and connector as separate STL or 3MF files and print as many as your layout needs.
+The plugin creates editable sketches and solids. Run the generator again to change the layout or hole count.
 
 ## Build from source
 
-Requires Rust, the `wasm32-unknown-unknown` target, `wasm-tools`, and SolidCraft CLI. The `package` folder contains the manifest and validation cases.
+Requires Rust, the `wasm32-unknown-unknown` target, `wasm-tools`, and SolidCraft CLI. The `package` directory holds the plugin manifest and test cases.
 
 ```powershell
 rustup target add wasm32-unknown-unknown
@@ -38,7 +50,7 @@ cargo build --locked --release --target wasm32-unknown-unknown
 wasm-tools component new target/wasm32-unknown-unknown/release/skadis_board.wasm -o package/skadis-board.wasm
 solidcraft-cli plugin check package
 solidcraft-cli plugin test package --require-cases
-Compress-Archive -LiteralPath package/plugin.json,package/skadis-board.wasm -DestinationPath skadis-board.zip
+Compress-Archive -LiteralPath package/plugin.json,package/skadis-board.wasm -DestinationPath skadis-board-0.4.0.zip
 ```
 
-The `wit/plugin.wit` interface comes from [SolidCraft](https://github.com/tangency-labs/solidcraft/blob/main/crates/craft-plugin/wit/plugin.wit), licensed MIT OR Apache-2.0.
+The v0.4.0 package passed validation and all 10 tests on SolidCraft 0.61.0. The `wit/plugin.wit` interface comes from [SolidCraft](https://github.com/tangency-labs/solidcraft/blob/main/crates/craft-plugin/wit/plugin.wit) and is licensed MIT OR Apache-2.0.
