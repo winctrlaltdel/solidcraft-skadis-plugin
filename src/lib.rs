@@ -95,6 +95,7 @@ fn modular_tile(params: &Value) -> Result<String, PluginError> {
     }
     let mount_diameter = number(params, "mount_diameter", 4.5, 3.0, 6.0)?;
     let partial_edges = params["partial_edge_slots"].as_bool().unwrap_or(false);
+    let connector_holes = params["connector_holes"].as_bool().unwrap_or(false);
     let columns = (width / MODULE).floor() as u32;
     let rows = (height / MODULE).floor() as u32;
     let profile = run("sketch.create", json!({"plane": "XY", "name": "Modular tile profile"}))?;
@@ -128,16 +129,18 @@ fn modular_tile(params: &Value) -> Result<String, PluginError> {
         }
     }
 
-    for column in 0..columns {
-        let x = MODULE * (f64::from(column) + 0.5);
-        for y in [CONNECTOR_INSET, height - CONNECTOR_INSET] {
-            circle(x, y, FASTENER_DIAMETER)?;
+    if connector_holes {
+        for column in 0..columns {
+            let x = MODULE * (f64::from(column) + 0.5);
+            for y in [CONNECTOR_INSET, height - CONNECTOR_INSET] {
+                circle(x, y, FASTENER_DIAMETER)?;
+            }
         }
-    }
-    for row in 0..rows {
-        let y = MODULE * (f64::from(row) + 0.5);
-        for x in [CONNECTOR_INSET, width - CONNECTOR_INSET] {
-            circle(x, y, FASTENER_DIAMETER)?;
+        for row in 0..rows {
+            let y = MODULE * (f64::from(row) + 0.5);
+            for x in [CONNECTOR_INSET, width - CONNECTOR_INSET] {
+                circle(x, y, FASTENER_DIAMETER)?;
+            }
         }
     }
     let right = MODULE * f64::from(columns) - 20.0;
@@ -179,7 +182,7 @@ fn modular_tile(params: &Value) -> Result<String, PluginError> {
     Ok(json!({
         "slots": slots,
         "partial_slots": partial_slots.len(),
-        "connector_holes": 2 * (columns + rows),
+        "connector_holes": if connector_holes { 2 * (columns + rows) } else { 0 },
         "mount_holes": mounts.len(),
         "standoffs": if standoff > 0.0 { mounts.len() } else { 0 },
         "width_mm": width,
@@ -190,14 +193,23 @@ fn modular_tile(params: &Value) -> Result<String, PluginError> {
 
 fn board_connector(params: &Value) -> Result<String, PluginError> {
     let thickness = number(params, "thickness", 4.0, 3.0, 8.0)?;
+    let legacy = params["legacy_perimeter_holes"].as_bool().unwrap_or(false);
+    let (width, height, inset, diameter) = if legacy {
+        (14.0, 8.0, 7.0 - CONNECTOR_INSET, FASTENER_DIAMETER)
+    } else {
+        (MODULE + 14.0, 12.0, 7.0, 4.5)
+    };
     let profile = run("sketch.create", json!({"plane": "XY", "name": "Board connector profile"}))?;
-    // The seam goes through x=7. The short span keeps the bridge out of the hook slots.
-    rectangle(14.0, 8.0, 2.0)?;
-    for x in [7.0 - CONNECTOR_INSET, 7.0 + CONNECTOR_INSET] {
-        circle(x, 4.0, FASTENER_DIAMETER)?;
+    rectangle(width, height, 2.0)?;
+    for x in [inset, width - inset] {
+        circle(x, height / 2.0, diameter)?;
     }
     let result = finish(&profile["sketch"], thickness, "SKADIS board connector")?;
-    Ok(json!({"connector_holes": 2, "bodies": result["created_bodies"]}).to_string())
+    Ok(json!({
+        "connector_holes": 2,
+        "hole_spacing_mm": width - 2.0 * inset,
+        "bodies": result["created_bodies"]
+    }).to_string())
 }
 
 impl Guest for Plugin {

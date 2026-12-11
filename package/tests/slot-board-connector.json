@@ -1,0 +1,1 @@
+{"entry":"board-connector","params":{},"expect":{"reply":{"result":{"connector_holes":2,"hole_spacing_mm":40}},"model":{"body_count":1,"total":{"volume_mm3":2451.0309799870497}},"tolerance":0.00001}}

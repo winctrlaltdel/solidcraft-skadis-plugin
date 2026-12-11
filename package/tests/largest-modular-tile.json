@@ -1,1 +1,23 @@
-{"entry":"modular-tile","params":{"width_modules":7,"height_modules":7},"expect":{"reply":{"result":{"slots":98,"connector_holes":28}},"model":{"body_count":1,"total":{"volume_mm3":356681.4544584655}},"tolerance":0.00001}}
+{
+  "entry": "modular-tile",
+  "params": {
+    "width_modules": 7,
+    "height_modules": 7,
+    "connector_holes": true
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "slots": 98,
+        "connector_holes": 28
+      }
+    },
+    "model": {
+      "body_count": 1,
+      "total": {
+        "volume_mm3": 356681.4544584655
+      }
+    },
+    "tolerance": 1E-05
+  }
+}

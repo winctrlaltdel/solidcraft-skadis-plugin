@@ -1,7 +1,7 @@
 {
   "id": "skadis-board",
   "name": "SKADIS Board Generator",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Generate SKADIS-style pegboards, repeatable tiles, seam connectors, and hook-fit coupons.",
   "capabilities": ["commands@0.2"],
   "runtime": {
@@ -44,6 +44,7 @@
             "thickness": {"type": "number", "title": "Tile thickness", "default": 5, "minimum": 3, "maximum": 10, "unit": "mm"},
             "slot_clearance": {"type": "number", "title": "Extra slot width and length", "default": 0, "minimum": -0.3, "maximum": 0.8, "unit": "mm"},
             "partial_edge_slots": {"type": "boolean", "title": "Partial edge slots", "default": false},
+            "connector_holes": {"type": "boolean", "title": "Add legacy perimeter holes", "default": false},
             "mount_holes": {"type": "integer", "title": "Wall-mount screw holes", "default": 0, "minimum": 0, "maximum": 8},
             "mount_diameter": {"type": "number", "title": "Wall-mount hole diameter", "default": 4.5, "minimum": 3, "maximum": 6, "unit": "mm"},
             "standoff_depth": {"type": "number", "title": "Rear standoff depth (0 to omit)", "default": 0, "minimum": 0, "maximum": 30, "unit": "mm"}
@@ -57,7 +58,8 @@
         "input_schema": {
           "type": "object",
           "properties": {
-            "thickness": {"type": "number", "title": "Connector thickness", "default": 4, "minimum": 3, "maximum": 8, "unit": "mm"}
+            "thickness": {"type": "number", "title": "Connector thickness", "default": 4, "minimum": 3, "maximum": 8, "unit": "mm"},
+            "legacy_perimeter_holes": {"type": "boolean", "title": "Use legacy perimeter holes", "default": false}
           }
         },
         "slots": [{"kind": "ribbon", "name": "Model"}]

@@ -1,1 +1,21 @@
-{"entry":"board-connector","params":{},"expect":{"reply":{"result":{"connector_holes":2}},"model":{"body_count":1,"total":{"volume_mm3":365.841594462251}},"tolerance":0.00001}}
+{
+  "entry": "board-connector",
+  "params": {
+    "legacy_perimeter_holes": true
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "connector_holes": 2,
+        "hole_spacing_mm": 8
+      }
+    },
+    "model": {
+      "body_count": 1,
+      "total": {
+        "volume_mm3": 365.841594462251
+      }
+    },
+    "tolerance": 1E-05
+  }
+}

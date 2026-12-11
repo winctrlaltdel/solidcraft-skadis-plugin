@@ -1,0 +1,1 @@
+{"entry":"modular-tile","params":{"mount_holes":5,"mount_diameter":6},"expect":{"reply":{"result":{"slots":32,"connector_holes":0,"mount_holes":5}},"model":{"body_count":1,"total":{"volume_mm3":116151.54899935251}},"tolerance":0.00001}}
