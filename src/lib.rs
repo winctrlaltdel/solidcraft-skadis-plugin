@@ -94,18 +94,37 @@ fn modular_tile(params: &Value) -> Result<String, PluginError> {
         return Err(invalid("mount_holes", "Add at least one wall-mount hole to use standoffs."));
     }
     let mount_diameter = number(params, "mount_diameter", 4.5, 3.0, 6.0)?;
+    let partial_edges = params["partial_edge_slots"].as_bool().unwrap_or(false);
     let columns = (width / MODULE).floor() as u32;
     let rows = (height / MODULE).floor() as u32;
     let profile = run("sketch.create", json!({"plane": "XY", "name": "Modular tile profile"}))?;
     rectangle(width, height, 0.0)?;
 
-    // Full modules repeat through seams. Any remainder forms a solid band
-    // along the top or right edge.
-    for row in 0..2 * rows {
+    let slot_width = 5.0 + clearance;
+    let half_slot_height = (15.0 + clearance) / 2.0;
+    let slot_radius = slot_width / 2.0;
+    // Reserve the original solid border unless the user opts into extending the lattice.
+    let extra = u32::from(partial_edges);
+    let mut slots = 0;
+    let mut partial_slots = Vec::new();
+    const EDGE_TOLERANCE: f64 = 1e-6;
+    for row in 0..2 * rows + 2 * extra {
         let y = 10.0 + 20.0 * f64::from(row);
-        for column in 0..columns {
+        for column in 0..columns + extra {
             let x = 10.0 + MODULE * f64::from(column) + 20.0 * f64::from(row % 2);
-            slot(x, y, 5.0 + clearance, (15.0 + clearance) / 2.0)?;
+            let edge_gap = (width - x - slot_radius).min(height - y - half_slot_height);
+            if edge_gap > EDGE_TOLERANCE {
+                slot(x, y, slot_width, half_slot_height)?;
+                slots += 1;
+            } else if partial_edges && edge_gap < -EDGE_TOLERANCE {
+                // Measure to the capsule's centreline, so bounding boxes that only
+                // reach a corner of the tile do not create empty boolean cuts.
+                let dx = (x - width).max(0.0);
+                let dy = (y - (half_slot_height - slot_radius) - height).max(0.0);
+                if dx.hypot(dy) < slot_radius - EDGE_TOLERANCE {
+                    partial_slots.push((x, y));
+                }
+            }
         }
     }
 
@@ -134,6 +153,17 @@ fn modular_tile(params: &Value) -> Result<String, PluginError> {
         circle(x, y, mount_diameter)?;
     }
     let result = finish(&profile["sketch"], thickness, "SKADIS modular tile")?;
+    if !partial_slots.is_empty() {
+        let edge_profile = run("sketch.create", json!({"plane": "XY", "name": "Partial edge slots profile"}))?;
+        for &(x, y) in &partial_slots {
+            slot(x, y, slot_width, half_slot_height)?;
+        }
+        run("sketch.finish", json!({}))?;
+        run("solid.extrude", json!({
+            "sketch": edge_profile["sketch"], "distance": thickness,
+            "operation": "cut", "targets": result["created_bodies"], "name": "Partial edge slots"
+        }))?;
+    }
     if standoff > 0.0 {
         let boss = run("sketch.create", json!({"plane": "XY", "name": "Wall standoff profile"}))?;
         for &(x, y) in mounts {
@@ -147,7 +177,8 @@ fn modular_tile(params: &Value) -> Result<String, PluginError> {
         }))?;
     }
     Ok(json!({
-        "slots": 2 * columns * rows,
+        "slots": slots,
+        "partial_slots": partial_slots.len(),
         "connector_holes": 2 * (columns + rows),
         "mount_holes": mounts.len(),
         "standoffs": if standoff > 0.0 { mounts.len() } else { 0 },
