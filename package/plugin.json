@@ -1,8 +1,8 @@
 {
   "id": "skadis-board",
   "name": "SKADIS Board Generator",
-  "version": "0.1.0",
-  "description": "Generate a SKADIS-style slotted pegboard or a small hook-fit coupon.",
+  "version": "0.3.0",
+  "description": "Generate SKADIS-style pegboards, repeatable tiles, seam connectors, and hook-fit coupons.",
   "capabilities": ["commands@0.2"],
   "runtime": {
     "module": "skadis-board.wasm",
@@ -29,6 +29,34 @@
             "corner_radius": {"type": "number", "title": "Corner radius (0 for square)", "default": 6, "minimum": 0, "maximum": 15, "unit": "mm"},
             "slot_clearance": {"type": "number", "title": "Extra slot width and length", "default": 0, "minimum": -0.3, "maximum": 0.8, "unit": "mm"},
             "mount_holes": {"type": "boolean", "title": "Add two 4.5 mm screw holes", "default": false}
+          }
+        },
+        "slots": [{"kind": "ribbon", "name": "Model"}]
+      },
+      {
+        "name": "modular-tile",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "width": {"type": "number", "title": "Tile width", "default": 160, "minimum": 80, "maximum": 300, "unit": "mm"},
+            "height": {"type": "number", "title": "Tile height", "default": 160, "minimum": 80, "maximum": 300, "unit": "mm"},
+            "thickness": {"type": "number", "title": "Tile thickness", "default": 5, "minimum": 3, "maximum": 10, "unit": "mm"},
+            "slot_clearance": {"type": "number", "title": "Extra slot width and length", "default": 0, "minimum": -0.3, "maximum": 0.8, "unit": "mm"},
+            "mount_holes": {"type": "integer", "title": "Wall-mount screw holes", "default": 0, "minimum": 0, "maximum": 8},
+            "mount_diameter": {"type": "number", "title": "Wall-mount hole diameter", "default": 4.5, "minimum": 3, "maximum": 6, "unit": "mm"},
+            "standoff_depth": {"type": "number", "title": "Rear standoff depth (0 to omit)", "default": 0, "minimum": 0, "maximum": 30, "unit": "mm"}
+          }
+        },
+        "slots": [{"kind": "ribbon", "name": "Model"}]
+      },
+      {
+        "name": "board-connector",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "thickness": {"type": "number", "title": "Connector thickness", "default": 4, "minimum": 3, "maximum": 8, "unit": "mm"}
           }
         },
         "slots": [{"kind": "ribbon", "name": "Model"}]

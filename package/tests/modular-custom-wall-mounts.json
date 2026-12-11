@@ -1,0 +1,1 @@
+{"entry":"modular-tile","params":{"width":93.5,"height":104,"thickness":5,"mount_holes":8,"mount_diameter":6,"standoff_depth":12},"expect":{"reply":{"result":{"slots":8,"connector_holes":8,"mount_holes":8,"standoffs":8,"width_mm":93.5,"height_mm":104}},"model":{"body_count":1,"total":{"volume_mm3":50770.35805465747}},"tolerance":0.00001}}

@@ -1,0 +1,1 @@
+{"entry":"modular-tile","params":{"width_modules":3,"height_modules":2,"slot_clearance":0.8,"thickness":5},"expect":{"reply":{"result":{"slots":12,"connector_holes":10}},"model":{"body_count":1,"total":{"volume_mm3":42507.103047028686}},"tolerance":0.00001}}
