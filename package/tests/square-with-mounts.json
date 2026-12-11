@@ -1,0 +1,1 @@
+{"entry":"create-board","params":{"width":200,"height":100,"thickness":6,"corner_radius":0,"slot_clearance":0.4,"mount_holes":true},"expect":{"reply":{"result":{"slots":13}},"model":{"body_count":1,"total":{"volume_mm3":113810.7758316102}},"tolerance":0.00001}}

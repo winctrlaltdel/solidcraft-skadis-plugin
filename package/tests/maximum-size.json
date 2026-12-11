@@ -1,0 +1,1 @@
+{"entry":"create-board","params":{"width":300,"height":300,"corner_radius":15},"expect":{"reply":{"result":{"slots":85}},"model":{"body_count":1,"total":{"volume_mm3":419439.4362491906}},"tolerance":0.00001}}
